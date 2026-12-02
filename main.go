@@ -3,12 +3,13 @@ package main
 import (
 	_ "embed"
 
-	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/runtime"
-	"github.com/Silo-Server/silo-plugin-watchprovider-trakt/provider"
+	"github.com/Bloem-Studios/bloem-plugin-sdk/pkg/pluginsdk/runtime"
+	"github.com/Bloem-Studios/bloem-plugin-watchprovider-trakt/provider"
 )
 
-// version is set at build time with -ldflags "-X main.version=...".
-var version string
+// version is the release version; builds may override it with
+// -ldflags "-X main.version=...".
+var version = "0.3.0"
 
 //go:embed manifest.json
 var manifestJSON []byte

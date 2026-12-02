@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	pluginv1 "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
-	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/manifest"
+	pluginv1 "github.com/Bloem-Studios/bloem-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
+	"github.com/Bloem-Studios/bloem-plugin-sdk/pkg/pluginsdk/manifest"
 )
 
 func loadManifest(t *testing.T) *pluginv1.PluginManifest {
@@ -17,12 +17,12 @@ func loadManifest(t *testing.T) *pluginv1.PluginManifest {
 	return parsed
 }
 
-// The host registers the plugin under the provider key Silo's built-in Trakt
-// provider used, so the identity must match it.
+// Bloem Server retires silo.watchprovider.trakt and binds it to Silo's
+// archived repository, so this build carries its own plugin ID.
 func TestManifestIdentifiesTheTraktProvider(t *testing.T) {
 	t.Parallel()
 	parsed := loadManifest(t)
-	if parsed.GetPluginId() != "silo.watchprovider.trakt" || parsed.GetCategory() != "Watch Providers" {
+	if parsed.GetPluginId() != "bloem.watchprovider.trakt" || parsed.GetCategory() != "Watch Providers" {
 		t.Fatalf("plugin = %q in %q", parsed.GetPluginId(), parsed.GetCategory())
 	}
 	capabilities := parsed.GetCapabilities()

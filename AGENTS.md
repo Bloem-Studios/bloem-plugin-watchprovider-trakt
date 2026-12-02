@@ -1,14 +1,32 @@
-# Agent instructions
+# Bloem Trakt watch-provider plugin
 
-Read [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before working here; they define this repository's ownership, build, and validation rules.
+Bloem Studios' build of Silo's archived Trakt plugin
+([Silo-Server/silo-plugin-watchprovider-trakt](https://github.com/Silo-Server/silo-plugin-watchprovider-trakt)
+v0.2.0). Read [README.md](README.md) and [NOTICE](NOTICE) first.
+
+- Keep plugin ID `bloem.watchprovider.trakt` and capability ID `trakt`. Bloem Server retires
+  `silo.watchprovider.trakt` and binds it to Silo's archived repository with required signatures,
+  so this build can never install under it. Connections are stored under the per-installation
+  provider key `plugin:<installation id>:trakt`.
+- One plain `watch_sync_provider.v1` capability with device-code sign-in and no host extensions.
+  The Trakt API app (client ID and secret) is install-wide plugin configuration. Client IDs,
+  secrets and tokens must not appear in schemas, logs, errors or fixtures outside synthetic tests.
+- Keep upstream provider behavior unless a change is needed for Bloem. Record Bloem changes in
+  NOTICE. Keep the upstream LICENSE byte for byte and the upstream credit in README and NOTICE.
+- The plugin talks to the server through the runtime host (gRPC), never the HTTP API. Silo's
+  `/api/v1` is retired for Bloem; never call or document it.
+- Run `make verify`, `make release` and `make release-check` before publication, and publish
+  through the bloem-plugins catalog only: never a hand-built manifest or archive. Every release
+  attaches `make source-archive` output: this repository is private and the plugin contains
+  Silo's AGPL-3.0 code, so each binary release carries its Corresponding Source.
+- Publishing a release does not authorize installing or enabling it on production.
 
 ## Writing
 
-Give human-facing prose a final readability pass. Lead with the outcome, use concrete plain language and active voice, and cut filler, stock framing, repetition, and promotional claims. Preserve meaning, evidence, citations, uncertainty, and established terminology. Never rewrite exact quotations, commands, logs, identifiers, API names, or contractual language. Match the audience and use restrained formatting.
+Give human-facing prose a final readability pass. Lead with the outcome, use concrete plain
+language and active voice, and cut filler, stock framing, repetition and promotional claims.
+Never rewrite exact quotations, commands, logs, identifiers, API names or contractual language.
 
 ## Pull requests
 
-- Never create a pull request unless the developer explicitly asks.
-- Use a plain-language Conventional Commit title. In the body, explain the problem before the solution and end with the required AI disclosure, naming the exact model, harness, and tooling used.
-- Keep one concern per pull request. If the description needs the word "also" for another change, split it.
-- When babysitting a pull request, poll for checks and comments newer than the last push. Verify bot findings against the source, fix real issues, and dismiss false positives with a written reason. Stay quiet when nothing is new, and stop when the latest commit is green.
+Never create a pull request unless the developer explicitly asks.

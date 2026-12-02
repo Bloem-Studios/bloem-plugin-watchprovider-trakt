@@ -1,9 +1,11 @@
+/bin/
 /dist/
 /plugin
 
 # Local agent/tooling state
 /.agents/
 /.claude/
+/docs/superpowers/
 
 # Local SDK development
 /go.work

@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	pluginv1 "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
+	pluginv1 "github.com/Bloem-Studios/bloem-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
 )
 
 // applyScrobble forwards one playback event. Trakt itself decides from the
@@ -48,7 +48,7 @@ func scrobblePayload(event *pluginv1.WatchSyncEvent, now time.Time) map[string]a
 	}
 	payload := map[string]any{
 		"progress":    progress,
-		"app_version": "Silo",
+		"app_version": "Bloem",
 		"app_date":    now.UTC().Format("2006-01-02"),
 	}
 	media := event.GetMedia()

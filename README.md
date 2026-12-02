@@ -1,3 +1,49 @@
+# Bloem Trakt watch-provider plugin
+
+Syncs each Bloem profile with its own [Trakt](https://trakt.tv) account: watch history, resume
+points, favorites, the watchlist, ratings and dropped shows, both ways, plus live scrobbling.
+
+This is Bloem Studios' build of the archived
+[Silo-Server/silo-plugin-watchprovider-trakt](https://github.com/Silo-Server/silo-plugin-watchprovider-trakt)
+plugin (v0.2.0), on the Bloem plugin SDK. Silo dropped Trakt support on 2026-10-16. Install it
+from the Bloem plugin catalog.
+
+## What differs from the Silo plugin
+
+- **Plugin ID `bloem.watchprovider.trakt`.** Bloem Server never registers
+  `silo.watchprovider.trakt`, so this build has its own ID. Each installation stores its
+  connections under its own provider key, and every profile signs in fresh. Upstream's
+  "Upgrading from Silo's built-in Trakt provider" section below does not apply.
+- **Needs a Trakt API app.** Before profiles can connect, an administrator enters a Trakt API
+  app's client ID and secret in the plugin settings. Until then the plugin is installed but not
+  ready, and profiles cannot sign in. Trakt reportedly limits creating new API apps to VIP
+  accounts since mid-2026.
+- Trakt sees the plugin as `bloem-plugin-watchprovider-trakt/<version>`.
+
+Sync behavior is unchanged; see [NOTICE](NOTICE) for every Bloem change.
+
+## Development
+
+```bash
+make verify          # gofmt, race tests, vet, manifest check
+make release         # three catalog binaries, manifests, archives, catalog-entry.json
+make release-check   # CATALOG=<bloem-plugins manifest.json> also checks the catalog entry
+make source-archive  # the source tarball every release carries
+```
+
+## Credits
+
+This plugin was written by the Silo-Server project and its contributors (Quick104). All credit
+for its design and implementation goes to them; see [NOTICE](NOTICE).
+
+## License
+
+AGPL-3.0-only. The upstream [LICENSE](LICENSE) is kept byte for byte.
+
+---
+
+The upstream README follows unchanged.
+
 # Trakt watch-provider plugin for Silo
 
 Syncs Silo profiles with their [Trakt](https://trakt.tv) accounts through Silo's `watch_sync_provider.v1` plugin contract. It replaces the Trakt provider that was built into the Silo server, with the same behavior and the same stored identifiers, so existing connections carry over.

@@ -1,0 +1,33 @@
+Bloem Trakt Watch Provider Plugin
+
+This repository is derived from:
+
+  https://github.com/Silo-Server/silo-plugin-watchprovider-trakt
+  tag: v0.2.0
+  commit: fd0fa8138dc6ba4bd5caa29f9b5497bce5c3863d
+
+The upstream repository is archived: Silo dropped Trakt support on 2026-10-16.
+
+Original work by the Silo-Server project and its contributors:
+Quick104.
+
+The imported snapshot is licensed under AGPL-3.0-only. The upstream LICENSE file is
+preserved byte-for-byte, and upstream copyright notices remain intact. This Bloem copy
+is distributed under the same license. Each binary release in the Bloem plugin catalog
+carries this repository's source archive for that release.
+
+Bloem modifications:
+- plugin ID bloem.watchprovider.trakt (version 0.3.0), because Bloem Server retires
+  silo.watchprovider.trakt;
+- Bloem repository and Go module identity, on the Bloem plugin SDK v0.29.0 (based on
+  the Silo plugin SDK), replacing Silo plugin SDK v0.21.0;
+- the User-Agent sent to Trakt (bloem-plugin-watchprovider-trakt/<version>) and the
+  scrobble app_version ("Bloem");
+- Bloem presentation metadata with credit to the upstream project;
+- Bloem build, CI and release tooling (Makefile, scripts/, .github/), replacing the
+  upstream release workflow and Silo catalog dispatch.
+
+Provider behavior, configuration and the Trakt protocol are unchanged.
+
+Bloem and Bloem Studios are not affiliated with, endorsed by, or sponsored by the
+Silo-Server project or Trakt.

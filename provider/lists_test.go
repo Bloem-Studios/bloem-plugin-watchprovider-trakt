@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	pluginv1 "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
+	pluginv1 "github.com/Bloem-Studios/bloem-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -345,9 +345,9 @@ func TestScrobblePayloadNamesTheItemLikeTheBuiltInProvider(t *testing.T) {
 		event *pluginv1.WatchSyncEvent
 		want  string
 	}{
-		"movie":             {movie, `{"app_date":"2026-05-05","app_version":"Silo","movie":{"ids":{"trakt":0,"slug":"","imdb":"tt1","tmdb":2,"tvdb":0}},"progress":0}`},
-		"episode by ids":    {episodeWith(map[string]string{"tvdb": "349232"}), `{"app_date":"2026-05-05","app_version":"Silo","episode":{"ids":{"trakt":0,"slug":"","imdb":"","tmdb":0,"tvdb":349232}},"progress":25}`},
-		"episode by number": {episodeWith(nil), `{"app_date":"2026-05-05","app_version":"Silo","episode":{"number":2,"season":1},"progress":25,"show":{"ids":{"trakt":0,"slug":"","imdb":"","tmdb":0,"tvdb":79126}}}`},
+		"movie":             {movie, `{"app_date":"2026-05-05","app_version":"Bloem","movie":{"ids":{"trakt":0,"slug":"","imdb":"tt1","tmdb":2,"tvdb":0}},"progress":0}`},
+		"episode by ids":    {episodeWith(map[string]string{"tvdb": "349232"}), `{"app_date":"2026-05-05","app_version":"Bloem","episode":{"ids":{"trakt":0,"slug":"","imdb":"","tmdb":0,"tvdb":349232}},"progress":25}`},
+		"episode by number": {episodeWith(nil), `{"app_date":"2026-05-05","app_version":"Bloem","episode":{"number":2,"season":1},"progress":25,"show":{"ids":{"trakt":0,"slug":"","imdb":"","tmdb":0,"tvdb":79126}}}`},
 	} {
 		encoded, _ := json.Marshal(scrobblePayload(tc.event, now))
 		if string(encoded) != tc.want {
