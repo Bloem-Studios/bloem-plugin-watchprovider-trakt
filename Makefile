@@ -3,7 +3,7 @@
 # them. go.sum still pins every module's hash.
 export GONOSUMDB ?= github.com/Bloem-Studios/*
 .PHONY: test verify build release release-check source-archive
-VERSION ?= 0.3.0
+VERSION ?= 0.3.1
 RELEASE_PLATFORMS ?= linux/amd64 linux/arm64 darwin/arm64
 RELEASE_DIR ?= bin/release-$(VERSION)
 

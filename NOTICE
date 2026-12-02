@@ -29,7 +29,13 @@ Bloem modifications:
 - Bloem build, CI and release tooling (Makefile, scripts/, .github/), replacing the
   upstream release workflow and Silo catalog dispatch.
 
-Provider behavior, configuration and the Trakt protocol are unchanged.
+- 0.3.1: the client secret is optional, from Silo-Server/silo-plugin-watchprovider-trakt
+  pull request #3 (commit 7af98f7d821ada1aece967f5ab4885f9892fdddf, by the Silo-Server
+  project, closed unmerged when Silo dropped Trakt): device sign-in and token refresh send
+  client_secret only when one is saved, for Trakt apps whose secret is not issued; plus
+  Bloem setup text for Trakt's developer portal.
+
+Otherwise provider behavior, configuration and the Trakt protocol are unchanged.
 
 Bloem and Bloem Studios are not affiliated with, endorsed by, or sponsored by the
 Silo-Server project or Trakt.
