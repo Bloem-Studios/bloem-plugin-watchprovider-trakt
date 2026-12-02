@@ -19,6 +19,9 @@ from the Bloem plugin catalog.
   get none). Until then the plugin is installed but not
   ready, and profiles cannot sign in. Creating the app is free: Trakt's API use policy needs no
   VIP, only a verified GitHub account connected in its developer portal.
+- **Full lists don't fail the sync.** A free Trakt account holds a limited number of
+  items in a list (500 in the watchlist). When a list is full, the plugin adds what still
+  fits and reports the rest on each title, and the sync carries on.
 - Trakt sees the plugin as `bloem-plugin-watchprovider-trakt/<version>`.
 
 Sync behavior is unchanged; see [NOTICE](NOTICE) for every Bloem change.

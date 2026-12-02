@@ -95,8 +95,21 @@ func applyListEvents(ctx context.Context, client *apiClient, operation pluginv1.
 	if len(items) == 0 {
 		return nil
 	}
+	if !write.remove {
+		if _, full := client.server.listFullUntil(client.token, write.path); full {
+			for _, item := range items {
+				group.reject(item.index, listFullMessage(write.path, 0))
+			}
+			return nil
+		}
+	}
 	var response traktNotFoundResponse
-	if _, _, fault := client.do(ctx, http.MethodPost, write.path, nil, payload, &response); fault != nil {
+	status, header, fault := client.do(ctx, http.MethodPost, write.path, nil, payload, &response)
+	if fault != nil && status == statusAccountLimitExceeded && !write.remove {
+		fillList(ctx, client, write, group, items, header)
+		return nil
+	}
+	if fault != nil {
 		return group.fail(indexesOf(items), fault)
 	}
 	group.settle(items, response.NotFound, write.remove)

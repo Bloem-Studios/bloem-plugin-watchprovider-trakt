@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	pluginv1 "github.com/Bloem-Studios/bloem-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
@@ -43,6 +44,10 @@ type Server struct {
 	// sleep and now are replaced by tests.
 	sleep func(context.Context, time.Duration) error
 	now   func() time.Time
+	// fullLists holds lists Trakt reported full, until a retry time
+	// (list_limit.go).
+	fullListsMu sync.Mutex
+	fullLists   map[string]time.Time
 }
 
 // NewServer returns a server that calls Trakt with httpClient, or a default

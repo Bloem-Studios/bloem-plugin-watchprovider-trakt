@@ -2,9 +2,12 @@ package provider
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -146,9 +149,82 @@ func TestListEventsWithoutAnyIDAreRejectedUnsent(t *testing.T) {
 	}
 }
 
-// An account limit applies to the whole request, as the built-in provider
-// failed the whole batch; the host records the message on every item.
-func TestListAccountLimitIsAConnectionFault(t *testing.T) {
+// A free account's full watchlist (Trakt's 420 with X-Account-Limit) must not
+// fail the sync: the plugin adds what still fits and refuses the rest per title.
+func TestFullWatchlistFillsUpThenRefusesTheRest(t *testing.T) {
+	t.Parallel()
+	var mu sync.Mutex
+	var posts []traktIDList
+	gets := 0
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/sync/watchlist":
+			gets++
+			if r.URL.Query().Get("page") != "1" || r.URL.Query().Get("limit") != "1" {
+				t.Errorf("count read query = %q", r.URL.RawQuery)
+			}
+			w.Header().Set("X-Pagination-Item-Count", "498")
+			_, _ = w.Write([]byte(`[{}]`))
+		case r.Method == http.MethodPost && r.URL.Path == "/sync/watchlist":
+			var body traktIDList
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Errorf("decode: %v", err)
+			}
+			posts = append(posts, body)
+			if len(body.Movies)+len(body.Shows) > 2 {
+				w.Header().Set("X-Account-Limit", "500")
+				w.WriteHeader(statusAccountLimitExceeded)
+				return
+			}
+			w.WriteHeader(http.StatusCreated)
+			_, _ = w.Write([]byte(`{"not_found":{"movies":[],"shows":[]}}`))
+		default:
+			t.Errorf("unexpected %s %s", r.Method, r.URL.Path)
+		}
+	}))
+	defer upstream.Close()
+	server, _ := newTestServer(t, upstream)
+
+	var events []*pluginv1.WatchSyncEvent
+	for i := 1; i <= 5; i++ {
+		events = append(events, movieEvent(fmt.Sprintf("movie-%d", i), pluginv1.WatchSyncOperation_WATCH_SYNC_OPERATION_ADD_TO_WATCHLIST, map[string]string{"tmdb": fmt.Sprint(i)}))
+	}
+	response := applyEvents(t, server, events...)
+	got := statuses(t, response, events...)
+	applied := pluginv1.WatchSyncApplyStatus_WATCH_SYNC_APPLY_STATUS_APPLIED
+	rejected := pluginv1.WatchSyncApplyStatus_WATCH_SYNC_APPLY_STATUS_REJECTED
+	want := map[string]pluginv1.WatchSyncApplyStatus{"movie-1": applied, "movie-2": applied, "movie-3": rejected, "movie-4": rejected, "movie-5": rejected}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("statuses = %v, want %v", got, want)
+	}
+	for _, result := range response.GetResults() {
+		if result.GetStatus() == rejected && !strings.Contains(result.GetFault().GetSafeMessage(), "the Trakt watchlist is full (this Trakt account holds up to 500 items") {
+			t.Fatalf("refusal message = %q", result.GetFault().GetSafeMessage())
+		}
+	}
+	mu.Lock()
+	if len(posts) != 2 || len(posts[1].Movies) != 2 || posts[1].Movies[0].IDs.TMDB != 1 || posts[1].Movies[1].IDs.TMDB != 2 || gets != 1 {
+		t.Fatalf("posts = %+v, gets = %d; want the batch, then the first two titles after one count read", posts, gets)
+	}
+	mu.Unlock()
+
+	// Later adds to the full list are refused without asking Trakt again.
+	more := movieEvent("movie-6", pluginv1.WatchSyncOperation_WATCH_SYNC_OPERATION_ADD_TO_WATCHLIST, map[string]string{"tmdb": "6"})
+	if got := statuses(t, applyEvents(t, server, more), more); got["movie-6"] != rejected {
+		t.Fatalf("status = %v", got["movie-6"])
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(posts) != 2 || gets != 1 {
+		t.Fatalf("posts = %d, gets = %d after the list was full; want no new requests", len(posts), gets)
+	}
+}
+
+// When Trakt does not say how much room is left, every title in the batch is
+// refused and the sync still succeeds.
+func TestFullListWithoutACountRefusesTheBatch(t *testing.T) {
 	t.Parallel()
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("X-Account-Limit", "100")
@@ -157,11 +233,13 @@ func TestListAccountLimitIsAConnectionFault(t *testing.T) {
 	defer upstream.Close()
 	server, _ := newTestServer(t, upstream)
 
-	event := movieEvent("movie-1", pluginv1.WatchSyncOperation_WATCH_SYNC_OPERATION_ADD_TO_WATCHLIST, map[string]string{"tmdb": "1"})
+	event := movieEvent("movie-1", pluginv1.WatchSyncOperation_WATCH_SYNC_OPERATION_ADD_FAVORITE, map[string]string{"tmdb": "1"})
 	response := applyEvents(t, server, event)
-	if f := response.GetFault(); f.GetCode() != pluginv1.WatchSyncFaultCode_WATCH_SYNC_FAULT_CODE_PERMISSION_DENIED ||
-		f.GetSafeMessage() != "Trakt request POST /sync/watchlist failed (HTTP 420): the Trakt account has reached its limit of 100 items; Trakt VIP raises the limit" {
-		t.Fatalf("fault = %v", f)
+	if got := statuses(t, response, event); got["movie-1"] != pluginv1.WatchSyncApplyStatus_WATCH_SYNC_APPLY_STATUS_REJECTED {
+		t.Fatalf("status = %v", got["movie-1"])
+	}
+	if msg := response.GetResults()[0].GetFault().GetSafeMessage(); msg != "Not added: the Trakt favorites is full (this Trakt account holds up to 100 items; Trakt VIP raises the limit)" {
+		t.Fatalf("message = %q", msg)
 	}
 }
 
