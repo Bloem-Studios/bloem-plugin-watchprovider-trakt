@@ -16,8 +16,8 @@ from the Bloem plugin catalog.
   "Upgrading from Silo's built-in Trakt provider" section below does not apply.
 - **Needs a Trakt API app.** Before profiles can connect, an administrator enters a Trakt API
   app's client ID and secret in the plugin settings. Until then the plugin is installed but not
-  ready, and profiles cannot sign in. Trakt reportedly limits creating new API apps to VIP
-  accounts since mid-2026.
+  ready, and profiles cannot sign in. Creating the app is free: Trakt's API use policy needs no
+  VIP, only a verified GitHub account connected in its developer portal.
 - Trakt sees the plugin as `bloem-plugin-watchprovider-trakt/<version>`.
 
 Sync behavior is unchanged; see [NOTICE](NOTICE) for every Bloem change.
