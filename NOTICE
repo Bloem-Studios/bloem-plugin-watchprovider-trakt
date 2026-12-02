@@ -23,6 +23,8 @@ Bloem modifications:
   the Silo plugin SDK), replacing Silo plugin SDK v0.21.0;
 - the User-Agent sent to Trakt (bloem-plugin-watchprovider-trakt/<version>) and the
   scrobble app_version ("Bloem");
+- Go toolchain go1.27.4 and updated golang.org/x/net, golang.org/x/text and
+  google.golang.org/grpc, which clear govulncheck findings in the upstream pins;
 - Bloem presentation metadata with credit to the upstream project;
 - Bloem build, CI and release tooling (Makefile, scripts/, .github/), replacing the
   upstream release workflow and Silo catalog dispatch.
