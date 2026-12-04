@@ -9,7 +9,7 @@ import (
 
 // version is the release version; builds may override it with
 // -ldflags "-X main.version=...".
-var version = "0.3.2"
+var version = "0.3.3"
 
 //go:embed manifest.json
 var manifestJSON []byte
