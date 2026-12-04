@@ -6,7 +6,9 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: [self-hosted, linux, x64, bloem-linux, "bloem-run-${{ github.run_id }}-${{ github.run_attempt }}", bloem-job-medium]
+    # GitHub-hosted: this repository is public, and fork pull requests must never
+    # reach a self-hosted runner.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:

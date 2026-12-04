@@ -1,17 +1,19 @@
-# Bloem Trakt watch-provider plugin
+# Trakt watch-provider plugin
 
-Syncs each Bloem profile with its own [Trakt](https://trakt.tv) account: watch history, resume
-points, favorites, the watchlist, ratings and dropped shows, both ways, plus live scrobbling.
+Syncs each profile on a media server with its own [Trakt](https://trakt.tv) account: watch
+history, resume points, favorites, the watchlist, ratings and dropped shows, both ways, plus live
+scrobbling. It runs on any server whose plugin host speaks the `watch_sync_provider.v1`
+contract, such as Bloem Server.
 
-This is Bloem Studios' build of the archived
+This is a maintained port of the archived
 [Silo-Server/silo-plugin-watchprovider-trakt](https://github.com/Silo-Server/silo-plugin-watchprovider-trakt)
-plugin (v0.2.0), on the Bloem plugin SDK. Silo dropped Trakt support on 2026-10-16. Install it
-from the Bloem plugin catalog.
+plugin (v0.2.0). Silo dropped Trakt support on 2026-10-16. Built releases are published in the
+[bloem-plugins](https://github.com/Bloem-Studios/bloem-plugins) catalog.
 
 ## What differs from the Silo plugin
 
-- **Plugin ID `bloem.watchprovider.trakt`.** Bloem Server never registers
-  `silo.watchprovider.trakt`, so this build has its own ID. Each installation stores its
+- **Plugin ID `bloem.watchprovider.trakt`.** The plugin no longer claims Silo's
+  `silo.watchprovider.trakt`, so it has its own ID. Each installation stores its
   connections under its own provider key, and every profile signs in fresh. Upstream's
   "Upgrading from Silo's built-in Trakt provider" section below does not apply.
 - **Needs a Trakt API app.** Before profiles can connect, an administrator enters a Trakt API
@@ -24,7 +26,7 @@ from the Bloem plugin catalog.
   fits and reports the rest on each title, and the sync carries on.
 - Trakt sees the plugin as `bloem-plugin-watchprovider-trakt/<version>`.
 
-Sync behavior is unchanged; see [NOTICE](NOTICE) for every Bloem change.
+Sync behavior is unchanged; see [NOTICE](NOTICE) for every change.
 
 ## Development
 

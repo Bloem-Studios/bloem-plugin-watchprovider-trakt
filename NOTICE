@@ -1,4 +1,4 @@
-Bloem Trakt Watch Provider Plugin
+Trakt Watch Provider Plugin
 
 This repository is derived from:
 
@@ -12,28 +12,28 @@ Original work by the Silo-Server project and its contributors:
 Quick104.
 
 The imported snapshot is licensed under AGPL-3.0-only. The upstream LICENSE file is
-preserved byte-for-byte, and upstream copyright notices remain intact. This Bloem copy
-is distributed under the same license. Each binary release in the Bloem plugin catalog
+preserved byte-for-byte, and upstream copyright notices remain intact. This copy is
+distributed under the same license. Each binary release in the bloem-plugins catalog
 carries this repository's source archive for that release.
 
-Bloem modifications:
-- plugin ID bloem.watchprovider.trakt (version 0.3.0), because Bloem Server retires
+Modifications:
+- plugin ID bloem.watchprovider.trakt (version 0.3.0), so it never claims Silo's
   silo.watchprovider.trakt;
-- Bloem repository and Go module identity, on the Bloem plugin SDK v0.29.0 (based on
+- repository and Go module identity, on the Bloem plugin SDK v0.29.0 (based on
   the Silo plugin SDK), replacing Silo plugin SDK v0.21.0;
 - the User-Agent sent to Trakt (bloem-plugin-watchprovider-trakt/<version>) and the
   scrobble app_version ("Bloem");
 - Go toolchain go1.27.4 and updated golang.org/x/net, golang.org/x/text and
   google.golang.org/grpc, which clear govulncheck findings in the upstream pins;
-- Bloem presentation metadata with credit to the upstream project;
-- Bloem build, CI and release tooling (Makefile, scripts/, .github/), replacing the
+- presentation metadata with credit to the upstream project;
+- build, CI and release tooling (Makefile, scripts/, .github/), replacing the
   upstream release workflow and Silo catalog dispatch.
 
 - 0.3.1: the client secret is optional, from Silo-Server/silo-plugin-watchprovider-trakt
   pull request #3 (commit 7af98f7d821ada1aece967f5ab4885f9892fdddf, by the Silo-Server
   project, closed unmerged when Silo dropped Trakt): device sign-in and token refresh send
   client_secret only when one is saved, for Trakt apps whose secret is not issued; plus
-  Bloem setup text for Trakt's developer portal.
+  setup text for Trakt's developer portal.
 - 0.3.2: a full Trakt list (HTTP 420 with X-Account-Limit, such as a free account's
   500-item watchlist) no longer fails the whole sync. The plugin adds the titles that
   still fit and refuses the rest one by one, then refuses further adds to that list

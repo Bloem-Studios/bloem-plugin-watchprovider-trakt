@@ -1,6 +1,6 @@
-# Bloem Trakt watch-provider plugin
+# Trakt watch-provider plugin
 
-Bloem Studios' build of Silo's archived Trakt plugin
+A public, maintained port of Silo's archived Trakt plugin
 ([Silo-Server/silo-plugin-watchprovider-trakt](https://github.com/Silo-Server/silo-plugin-watchprovider-trakt)
 v0.2.0). Read [README.md](README.md) and [NOTICE](NOTICE) first.
 
@@ -11,15 +11,16 @@ v0.2.0). Read [README.md](README.md) and [NOTICE](NOTICE) first.
 - One plain `watch_sync_provider.v1` capability with device-code sign-in and no host extensions.
   The Trakt API app (client ID and secret) is install-wide plugin configuration. Client IDs,
   secrets and tokens must not appear in schemas, logs, errors or fixtures outside synthetic tests.
-- Keep upstream provider behavior unless a change is needed for Bloem. Record Bloem changes in
-  NOTICE. Keep the upstream LICENSE byte for byte and the upstream credit in README and NOTICE.
+- Keep upstream provider behavior unless a change is needed. Record every change in NOTICE. Keep the upstream LICENSE byte for byte and the upstream credit in README and NOTICE.
 - The plugin talks to the server through the runtime host (gRPC), never the HTTP API. Silo's
-  `/api/v1` is retired for Bloem; never call or document it.
+  `/api/v1` is retired; never call or document it.
 - Run `make verify`, `make release` and `make release-check` before publication, and publish
   through the bloem-plugins catalog only: never a hand-built manifest or archive. Every release
-  attaches `make source-archive` output: this repository is private and the plugin contains
-  Silo's AGPL-3.0 code, so each binary release carries its Corresponding Source.
+  attaches `make source-archive` output: the plugin contains Silo's AGPL-3.0 code, so each
+  binary release carries its Corresponding Source next to the binaries.
 - Publishing a release does not authorize installing or enabling it on production.
+- This repository is public. Commits, issues and docs carry no private hostnames, addresses,
+  client IDs or deployment details.
 
 ## Writing
 
