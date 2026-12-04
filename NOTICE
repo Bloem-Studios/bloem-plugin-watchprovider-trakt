@@ -38,8 +38,9 @@ Modifications:
   500-item watchlist) no longer fails the whole sync. The plugin adds the titles that
   still fit and refuses the rest one by one, then refuses further adds to that list
   without a request for 30 minutes.
-- 0.3.3: no code change. The repository is public, and the README, NOTICE and catalog
-  description call the plugin a maintained port rather than a Bloem-only build.
+- 0.3.3: no code change. The repository is public, the README has step-by-step setup,
+  and the README, NOTICE and catalog description call the plugin a maintained port
+  rather than a Bloem-only build.
 
 Otherwise provider behavior, configuration and the Trakt protocol are unchanged.
 

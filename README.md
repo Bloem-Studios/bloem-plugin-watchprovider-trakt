@@ -10,6 +10,88 @@ This is a maintained port of the archived
 plugin (v0.2.0). Silo dropped Trakt support on 2026-10-16. Built releases are published in the
 [bloem-plugins](https://github.com/Bloem-Studios/bloem-plugins) catalog.
 
+## Set it up
+
+Setup has four parts: a Trakt API app, the plugin on your server, the app's client ID in the
+plugin settings, and one sign-in per profile. Menu names below are Bloem Server's; other hosts
+name them differently.
+
+### 1. Create a Trakt API app
+
+The app is free. Trakt asks for no VIP plan, only a verified GitHub account connected to your
+Trakt account.
+
+1. Sign in to Trakt and open the [developer portal](https://developer.trakt.tv/apps).
+   Connect a GitHub account first if Trakt asks for one.
+2. Create a new app and fill in the form:
+   - **Name:** any name your users will recognize. Trakt shows it when they approve the
+     sign-in.
+   - **Description:** optional for a Development app. Trakt reads it if you later request
+     Production access.
+   - **Redirect URI:** required by the form, but the plugin signs in with a device code and
+     never uses it. Enter an `https://` address you control, such as your server's, or
+     `urn:ietf:wg:oauth:2.0:oob`. Trakt marks the second one as insecure but saves it.
+   - **JavaScript (CORS) origins:** leave empty. The plugin calls Trakt from the server, not
+     from a browser.
+   - **Permissions,** if the form offers them: tick `/scrobble`, because the plugin reports
+     live playback through Trakt's scrobble endpoints. It does not use `/checkin`.
+3. Save the app and copy its **Client ID**. Copy the **Client secret** too if Trakt shows one.
+   Trakt no longer issues secrets to new apps, and the plugin works without one.
+
+**Development or Production.** A new app is a Development app: only you and up to 16 Trakt
+users you invite on the app's page can sign in with it. Trakt refuses everyone else when they
+try to approve the code. To let anyone sign in, request Production access on the app's page.
+Trakt reviews the request and asks for a description, a link to your app, a privacy policy and
+a notice that Trakt does not endorse your app. If you switch to a different app, enter its client
+ID in the plugin settings (part 3 below). Every connected profile then has to connect again,
+because Trakt ties each sign-in to the app that issued it.
+
+### 2. Install the plugin
+
+1. Add the catalog to your server if it isn't listed yet. In Bloem Server, open
+   **Admin → Plugins**, select **Add repository**, and enter
+   `https://raw.githubusercontent.com/Bloem-Studios/bloem-plugins/main/manifest.json` as the
+   repository URL.
+2. On the **Catalog** tab, find **Trakt** and select **Install**.
+
+The plugin runs on Linux (amd64, arm64) and macOS (arm64). Until it has a client ID, the server
+lists it as needing setup, and profiles cannot connect.
+
+### 3. Enter the Trakt app
+
+1. Open the plugin's settings: **Admin → Plugins → Installed → Trakt**, or **Configure** next
+   to Trakt under the admin settings' **Watch providers**.
+2. Under **Trakt API app**, enter the **Client ID**. Enter the **Client secret** only if Trakt
+   issued one, and leave it blank otherwise.
+3. Select **Save Trakt app**.
+
+Every profile on the server signs in through this one app.
+
+### 4. Connect each profile
+
+Each profile connects its own Trakt account:
+
+1. Open **Settings → Watch Providers** and select **Connect** next to Trakt.
+2. Copy the code the server shows, open [trakt.tv/activate](https://trakt.tv/activate), enter
+   the code and approve the app.
+3. Back on the server, select **I've entered it**.
+
+The profile shows **Connected**, and the first sync reads the whole Trakt account. After that
+the server syncs on its own schedule; **Sync now** starts one at once. The toggles on the same
+page choose what syncs: watched history, paused progress, favorites, the watchlist, ratings,
+dropped shows and live scrobbling.
+
+### When something goes wrong
+
+- **"Server setup required" or "Needs setup":** the plugin has no client ID yet. Do step 3.
+- **Trakt refuses the approval:** the app is a Development app and this Trakt user isn't
+  invited. Invite them on the app's page, or request Production access.
+- **A title doesn't reach the watchlist:** the Trakt list is full. A free account's watchlist
+  holds 500 items. The plugin adds what fits, refuses the rest one title at a time, and the
+  sync carries on.
+- **"Reconnect Trakt":** Trakt no longer accepts the saved sign-in. Disconnect and connect the
+  profile again.
+
 ## What differs from the Silo plugin
 
 - **Plugin ID `bloem.watchprovider.trakt`.** The plugin no longer claims Silo's
