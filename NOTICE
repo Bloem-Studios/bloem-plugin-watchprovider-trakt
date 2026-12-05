@@ -41,6 +41,7 @@ Modifications:
 - 0.3.3: no code change. The repository is public, the README has step-by-step setup,
   and the README, NOTICE and catalog description call the plugin a maintained port
   rather than a Bloem-only build.
+- 0.3.4: hardened list-limit caching, scrobble validation, and redirect guard.
 
 Otherwise provider behavior, configuration and the Trakt protocol are unchanged.
 

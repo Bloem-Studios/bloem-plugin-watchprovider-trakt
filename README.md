@@ -187,7 +187,7 @@ make build
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Changes to authentication, reconciliation, idempotency, or the watch-sync contract should start as an issue.
+Read upstream's `CONTRIBUTING.md` before opening a pull request. Changes to authentication, reconciliation, idempotency, or the watch-sync contract should start as an issue.
 
 ## License
 
