@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"math"
 	"net/http"
 	"time"
 
@@ -25,6 +26,10 @@ func (s *Server) applyScrobble(ctx context.Context, client *apiClient, operation
 	case pluginv1.WatchSyncOperation_WATCH_SYNC_OPERATION_SCROBBLE_STOP:
 		path = "/scrobble/stop"
 	}
+	if !validScrobbleMedia(event.GetMedia()) {
+		group.reject(index, "Scrobble event needs an IMDb, TMDB, TVDB, or Trakt ID")
+		return nil
+	}
 	status, _, fault := client.do(ctx, http.MethodPost, path, nil, scrobblePayload(event, s.clock()), nil)
 	if fault != nil {
 		// Trakt answers 409 when it scrobbled the same item moments ago, so a
@@ -39,12 +44,31 @@ func (s *Server) applyScrobble(ctx context.Context, client *apiClient, operation
 	return nil
 }
 
+func validScrobbleMedia(media *pluginv1.WatchSyncMedia) bool {
+	ids := traktIDsFrom(media.GetExternalIds())
+	if mediaKind(media) != kindEpisode {
+		return sendableIDs(ids)
+	}
+	if sendableIDs(ids) {
+		return true
+	}
+	showIDs := traktIDsFrom(media.GetSeriesExternalIds())
+	return sendableIDs(showIDs) && media.GetSeasonNumber() >= 0 && media.GetEpisodeNumber() >= 0
+}
+
 // scrobblePayload names an episode by its own ids, or by its show's ids and
 // its season and episode numbers when it has none.
 func scrobblePayload(event *pluginv1.WatchSyncEvent, now time.Time) map[string]any {
 	progress := 0.0
-	if event.GetDurationSeconds() > 0 {
-		progress = event.GetPositionSeconds() / event.GetDurationSeconds() * 100
+	dur := event.GetDurationSeconds()
+	pos := event.GetPositionSeconds()
+	if dur > 0 && !math.IsNaN(dur) && !math.IsInf(dur, 0) && !math.IsNaN(pos) && !math.IsInf(pos, 0) {
+		progress = pos / dur * 100
+		if progress < 0 {
+			progress = 0
+		} else if progress > 100 {
+			progress = 100
+		}
 	}
 	payload := map[string]any{
 		"progress":    progress,
@@ -56,7 +80,7 @@ func scrobblePayload(event *pluginv1.WatchSyncEvent, now time.Time) map[string]a
 	switch {
 	case mediaKind(media) != kindEpisode:
 		payload["movie"] = map[string]any{"ids": ids}
-	case hasAnyID(ids):
+	case sendableIDs(ids):
 		payload["episode"] = map[string]any{"ids": ids}
 	default:
 		payload["show"] = map[string]any{"ids": traktIDsFrom(media.GetSeriesExternalIds())}

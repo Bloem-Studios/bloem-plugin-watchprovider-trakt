@@ -106,11 +106,13 @@ func applyListEvents(ctx context.Context, client *apiClient, operation pluginv1.
 	var response traktNotFoundResponse
 	status, header, fault := client.do(ctx, http.MethodPost, write.path, nil, payload, &response)
 	if fault != nil && status == statusAccountLimitExceeded && !write.remove {
-		fillList(ctx, client, write, group, items, header)
-		return nil
+		return fillList(ctx, client, write, group, items, header)
 	}
 	if fault != nil {
 		return group.fail(indexesOf(items), fault)
+	}
+	if write.remove {
+		client.server.clearListFull(client.token, write.path)
 	}
 	group.settle(items, response.NotFound, write.remove)
 	return nil

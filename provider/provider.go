@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strings"
 	"sync"
@@ -54,7 +55,18 @@ type Server struct {
 // client when nil. version is the plugin version sent in the User-Agent.
 func NewServer(httpClient *http.Client, version string) *Server {
 	if httpClient == nil {
-		httpClient = &http.Client{Timeout: defaultRequestTimeout}
+		httpClient = &http.Client{
+			Timeout: defaultRequestTimeout,
+			CheckRedirect: func(req *http.Request, via []*http.Request) error {
+				if len(via) >= 10 {
+					return errors.New("trakt: too many redirects")
+				}
+				if len(via) > 0 && (!strings.EqualFold(req.URL.Scheme, via[0].URL.Scheme) || !strings.EqualFold(req.URL.Host, via[0].URL.Host)) {
+					return errors.New("trakt: refused cross-origin redirect")
+				}
+				return nil
+			},
+		}
 	}
 	return &Server{
 		http:      httpClient,
